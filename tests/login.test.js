@@ -165,6 +165,11 @@ test('OIDC authorization code flow and HFS account boundaries', async t => {
         }
         finally { Date.now = realNow }
     })
+    await t.test('returns to the requested Admin page after login', async () => {
+        const h = harness()
+        const login = await start(h, '/~/admin/#/plugins')
+        assert.equal((await finish(h, login)).location, 'https://files.example/prefix/~/admin/#/plugins')
+    })
     await t.test('blocks external return redirects and rejects non-GET callbacks', async () => {
         const h = harness()
         for (const path of ['https://evil.example/', '//evil.example/', '/../outside/']) {

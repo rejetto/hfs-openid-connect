@@ -3,14 +3,19 @@
     HFS.onEvent('beforeLogin', () => {
         const icon = openIdIcon()
         const label = buttonLabel || "OpenID Connect"
-        return HFS.h('div', { className: 'field' }, HFS.h('button', {
+        return HFS.h('div', { className: 'field' }, HFS.h(HFS.admin?.components.Button || 'button', {
             type: 'button',
             style: { width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '.5em' },
+            onKeyDown(event) {
+                // Admin submits the password form when Enter bubbles up
+                if (HFS.admin && event.key === 'Enter') event.stopPropagation()
+            },
             onClick() {
                 const url = new URL(HFS.prefixUrl + '/~/openid-connect/login', location.origin)
-                url.searchParams.set('returnTo', location.pathname.slice(HFS.prefixUrl.length))
+                url.searchParams.set('returnTo', location.pathname.slice(HFS.prefixUrl.length) + (HFS.admin ? location.hash : ''))
                 const key = 'allow_session_ip_change'
-                if (document.querySelector('#' + key + ' input')?.checked) url.searchParams.set(key, '1')
+                const checkbox = document.querySelector(HFS.admin ? `input[name="${key}"]` : '#' + key + ' input')
+                if (checkbox?.checked) url.searchParams.set(key, '1')
                 location.assign(url.href)
             },
         }, icon, label))

@@ -2,11 +2,11 @@
 
 Log in to [HFS](https://github.com/rejetto/hfs) through Keycloak or another OpenID Connect provider. The provider handles the login screen, SSO and its configured MFA; HFS continues to control access to files through its accounts and groups.
 
-Requires HFS plugin API 13.1 (HFS 3.2) and Node.js 20 or newer. HFS executables include their own Node.js runtime. The plugin uses HFS internal authentication functions through `api.require`; it needs no HFS modifications. The HFS 3.2 minimum is based on source compatibility; the real-provider tests described below ran on HFS 3.3.
+Requires HFS 3.2 and Node.js 20 or newer. The Admin login button requires HFS 3.5 or newer. HFS executables include their own Node.js runtime. The plugin uses HFS internal authentication functions through `api.require`; it needs no HFS modifications. The HFS 3.2 minimum is based on source compatibility; the real-provider tests described below ran on HFS 3.3.
 
 ## Installation
 
-Copy `dist` into HFS's `plugins` directory and name the copied folder `openid-connect`. Enable **openid-connect** in Admin → Plugins, then open its options. All runtime dependencies are included; no npm installation is required on the HFS server.
+In HFS Admin, open **Plugins → Get more**, search for **OpenID Connect** and install it. Return to the installed plugins list and click **Options** on the plugin’s row. All runtime dependencies are included; no npm installation is required on the HFS server.
 
 ## Configuration
 
@@ -23,7 +23,7 @@ Copy `dist` into HFS's `plugins` directory and name the copied folder `openid-co
 4. Choose who can get an HFS account:
    - **Create accounts on first login** is off by default. Enable it to allow users authenticated by this provider to create accounts, optionally assigning **Groups for new accounts**. New usernames use **Username prefix** (default `oidc-`), followed by the `preferred_username` claim or the subject if unavailable. Leave the prefix empty to use the claim alone. Changing the prefix affects only new accounts; existing accounts keep their names and identity links. No local password is created.
    - **Link existing accounts** explicitly maps a subject (`sub`) from this issuer to an existing HFS account. To prepare an account without a password before its first OIDC login, create it as a **group** in HFS, configure its permissions, then select it here. Saving the mapping enables plugin authentication on that same account: no second account is created. Existing login methods and permissions are preserved. This also allows limiting access to selected identities while automatic creation stays off.
-5. Reload the HFS frontend and open its login dialog. The **OpenID Connect** button starts the provider login. **Login button text** can give it a provider-specific label.
+5. Open the login form in the HFS frontend or Admin. The **OpenID Connect** button starts the provider login. **Login button text** can give it a provider-specific label.
 
 The issuer, provider endpoints and public HFS address must use HTTPS. The plugin uses HFS's configured **Main address** (`base_url`) when available; otherwise it derives the address from the request that starts the login. When HTTPS terminates at a reverse proxy, configure HFS's proxy support and forward the prefix as described in the [HFS reverse-proxy guide](https://github.com/rejetto/hfs/wiki/Reverse-proxy). If users can open HFS through aliases, configure its Main address so the plugin moves the browser to the canonical address before creating the OIDC transaction and session cookie.
 
@@ -55,7 +55,7 @@ After OIDC authentication, HFS creates its usual session. Its normal session dur
 
 This version does not implement provider-initiated/back-channel logout or continuous provider-session checks. Disabling a user at the provider does not revoke an already-open HFS session. Disable the HFS account when immediate HFS access revocation is needed.
 
-The button is part of the modern HFS frontend. Basic HTML login and WebDAV clients do not perform browser OIDC redirects; they can continue using the usual HFS authentication methods. An OIDC frontend login can access Admin only if that HFS account already has permission.
+The button is part of the modern HFS frontend. Basic HTML login and WebDAV clients do not perform browser OIDC redirects; they can continue using the usual HFS authentication methods. Signing in through OpenID Connect grants access to Admin only if the HFS account already has Admin permission.
 
 ## Development
 

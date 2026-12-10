@@ -1,13 +1,15 @@
-exports.version = 1.2
+exports.version = 1.3
 exports.description = "OpenID Connect login and SSO with Keycloak and other OIDC providers"
 exports.apiRequired = 13.1
 exports.repo = 'rejetto/hfs-openid-connect'
 exports.preview = ['https://raw.githubusercontent.com/rejetto/hfs-openid-connect/main/docs/config.png']
 exports.changelog = [
+    { version: 1.3, message: "OpenID Connect button in the Admin login on HFS 3.5" },
     { version: 1.2, message: "Nicer button" },
     { version: 1.1, message: "Use HFS's main address or the login request instead of requiring a separate Public HFS URL" },
 ]
 exports.frontend_js = 'main.js'
+exports.admin_js = 'main.js'
 exports.configDialog = { sx: { maxWidth: 'min(600px, calc(100vw - 64px))' } }
 
 exports.config = {
@@ -158,7 +160,7 @@ exports.init = api => {
         const url = new URL('.' + value, base)
         // return only to a folder within this HFS installation, never an external site
         return url.origin === base.origin && url.pathname.startsWith(base.pathname)
-            ? url.origin + url.pathname : base.href
+            ? url.origin + url.pathname + url.hash : base.href
     }
 
     function getClient() {
